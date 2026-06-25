@@ -1,4 +1,6 @@
+
 name: Build Custom RustDesk
+
 
 
 on:
@@ -10,6 +12,7 @@ on:
     tags:
 
       - 'v*'
+
 
 
 jobs:
@@ -27,9 +30,11 @@ jobs:
           submodules: recursive
 
 
+
       - name: Install Rust
 
         uses: dtolnay/rust-toolchain@stable
+
 
 
       - name: Install LLVM
@@ -41,15 +46,19 @@ jobs:
           version: "15"
 
 
-      - name: Install vcpkg dependencies
+
+      - name: Setup vcpkg
+
+        shell: cmd
 
         run: |
 
-          vcpkg install libvpx:x64-windows-static libyuv:x64-windows-static opus:x64-windows-static aom:x64-windows-static
+          git clone https://github.com/microsoft/vcpkg.git C:/vcpkg
 
-        env:
+          C:/vcpkg/bootstrap-vcpkg.bat
 
-          VCPKG_DEFAULT_TRIPLET: x64-windows-static
+          C:/vcpkg/vcpkg install libvpx:x64-windows-static libyuv:x64-windows-static opus:x64-windows-static aom:x64-windows-static
+
 
 
       - name: Build
@@ -59,6 +68,9 @@ jobs:
         env:
 
           VCPKG_ROOT: C:/vcpkg
+
+          RUSTFLAGS: "-C target-feature=+crt-static"
+
 
 
       - name: Upload Windows artifact
@@ -70,6 +82,7 @@ jobs:
           name: rustdesk-windows-x64
 
           path: target/release/rustdesk.exe
+
 
 
   build-linux:
@@ -85,30 +98,17 @@ jobs:
           submodules: recursive
 
 
+
       - name: Install dependencies
 
-        run: |
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libxcb-randr0-dev libxdo-dev libxfixes-dev libxcb-shape0-dev libxcb-xfixes0-dev libasound2-dev libpulse-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libvpx-dev libaom-dev libclang-dev nasm yasm libayatana-appindicator3-dev libopus-dev libva-dev libpam0g-dev libglib2.0-dev
 
-          sudo apt-get update
-
-          sudo apt-get install -y \
-
-            libgtk-3-dev libxcb-randr0-dev libxdo-dev libxfixes-dev \
-
-            libxcb-shape0-dev libxcb-xfixes0-dev libasound2-dev \
-
-            libpulse-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
-
-            libvpx-dev libaom-dev libclang-dev nasm yasm \
-
-            libayatana-appindicator3-dev libopus-dev libva-dev \
-
-            libpam0g-dev libglib2.0-dev
 
 
       - name: Install Rust
 
         uses: dtolnay/rust-toolchain@stable
+
 
 
       - name: Build
@@ -118,6 +118,9 @@ jobs:
         env:
 
           OPUS_STATIC: 1
+
+          RUSTFLAGS: "-L /usr/local/lib"
+
 
 
       - name: Upload Linux artifact
@@ -129,3 +132,4 @@ jobs:
           name: rustdesk-linux-x64
 
           path: target/release/rustdesk
+
