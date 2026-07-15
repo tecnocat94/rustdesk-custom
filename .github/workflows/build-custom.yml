@@ -1,4 +1,3 @@
-
 name: Build Custom RustDesk
 
 on:
@@ -8,7 +7,7 @@ on:
       - 'v*'
 
 jobs:
-build-linux:
+  build-linux:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -33,6 +32,7 @@ build-linux:
         run: cargo build --release
         env:
           VCPKG_ROOT: /home/runner/vcpkg
+          BINDGEN_EXTRA_CLANG_ARGS: "-I/home/runner/vcpkg/installed/x64-linux/include"
 
       - name: Upload Linux artifact
         uses: actions/upload-artifact@v4
@@ -77,3 +77,4 @@ build-linux:
         with:
           name: rustdesk-windows-x64
           path: target/release/rustdesk.exe
+EOF
