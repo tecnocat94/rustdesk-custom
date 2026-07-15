@@ -33,15 +33,23 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Build
-        run: cargo build --release
+        run: |
+          python3 res/inline-sciter.py
+          cargo build --features inline --release
         env:
           VCPKG_ROOT: /home/runner/vcpkg
+
+      - name: Package with Sciter library
+        run: |
+          mkdir -p dist
+          cp target/release/rustdesk dist/
+          wget -O dist/libsciter-gtk.so https://raw.githubusercontent.com/c-smile/sciter-sdk/master/bin.lnx/x64/libsciter-gtk.so
 
       - name: Upload Linux artifact
         uses: actions/upload-artifact@v4
         with:
           name: rustdesk-linux-x64
-          path: target/release/rustdesk
+          path: dist/
 
   build-windows:
     runs-on: windows-2022
@@ -68,13 +76,22 @@ jobs:
 
       - name: Build
         shell: bash
-        run: cargo build --release
+        run: |
+          python3 res/inline-sciter.py
+          cargo build --features inline --release
         env:
           VCPKG_ROOT: C:/vcpkg
           RUSTFLAGS: "-C target-feature=+crt-static"
+
+      - name: Package with Sciter library
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp target/release/rustdesk.exe dist/
+          curl -LJ -o dist/sciter.dll https://github.com/c-smile/sciter-sdk/raw/master/bin.win/x64/sciter.dll
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
           name: rustdesk-windows-x64
-          path: target/release/rustdesk.exe
+          path: dist/
