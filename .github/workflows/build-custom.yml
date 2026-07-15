@@ -61,7 +61,7 @@ jobs:
       - name: Setup vcpkg (manifest mode)
         shell: bash
         run: |
-          git clone https://github.com/microsoft/vcpkg.git C:/vcpkg
+          git -C C:/vcpkg fetch origin
           git -C C:/vcpkg checkout ${{ env.VCPKG_COMMIT_ID }}
           C:/vcpkg/bootstrap-vcpkg.bat
           C:/vcpkg/vcpkg install --triplet x64-windows-static --x-install-root=C:/vcpkg/installed
