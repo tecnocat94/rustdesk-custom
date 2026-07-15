@@ -77,4 +77,3 @@ jobs:
         with:
           name: rustdesk-windows-x64
           path: target/release/rustdesk.exe
-EOF
